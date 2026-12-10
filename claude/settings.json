@@ -1,5 +1,5 @@
 {
-  "model": "opus",
+  "model": "fable",
   "hooks": {
     "SessionStart": [
       {
@@ -7,6 +7,15 @@
           {
             "type": "command",
             "command": "/Users/apple/.claude/tablo/locate.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
@@ -22,6 +31,7 @@
       }
     ]
   },
+  "enableArtifact": false,
   "statusLine": {
     "type": "command",
     "command": "/Users/apple/.claude/statusline.sh",
@@ -49,10 +59,20 @@
     },
     "claude-opus-5-5": {
       "effortLevel": "medium"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "medium"
     }
   },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
-  "agentPushNotifEnabled": true
+  "verbose": false,
+  "autoCompactEnabled": true,
+  "autoScrollEnabled": true,
+  "crossSessionInbound": "accept",
+  "agentPushNotifEnabled": true,
+  "env": {
+    "PONYTAIL_DEFAULT_MODE": "off"
+  }
 }

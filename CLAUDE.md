@@ -1,6 +1,6 @@
 # Agent Instructions
 
-Single source for every harness. `~/.codex/AGENTS.md` is a symlink to this file; edit here only.
+Single source for every harness. `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md` are symlinks to this file; edit here only.
 
 ## Core Philosophy
 
@@ -56,11 +56,9 @@ Decisions live in the repo, in git. Not only in chat, and not only in agent memo
 
 ## Agent Execution
 
-- Use the smallest inexpensive model that can reliably complete routine, mechanical work.
-- Use a stronger model to supervise ambiguous work and verify risky conclusions or destructive actions.
-- Do not spawn, invoke, or delegate to subagents unless I explicitly approve it first. If subagents may be useful, explain why and ask for confirmation before using them. This applies to every model.
+- Read-only sub-agents that fetch a page or search a codebase need no approval. Ask before spawning one that writes, or more than a few at once, and say why they would help. This applies to every model.
 - Keep autonomous and background work observable: state what is running, surface meaningful progress, and report blockers promptly.
-- Do not perform destructive actions solely on a weaker model's judgment. Require strong-model review and explicit user confirmation when the action is irreversible or its scope is uncertain.
+- Get my explicit confirmation before a destructive action that is irreversible or whose scope is uncertain.
 - Do not expand scope without approval. If you find a better fix, refactor, optimization, UX enhancement, or related issue outside the request, explain the opportunity and tradeoffs, then ask before implementing it.
 - Prefer merge workflows over rebase workflows unless I explicitly request a rebase.
 - For substantial UX/UI work, consider using `/impeccable` to gather and load relevant product UX/UI context before making recommendations or implementation changes. This is optional for small UI tweaks and mandatory only when the change is broad enough that extra UX context materially improves the outcome.
@@ -118,11 +116,7 @@ The server supplies facts, schemas, and hard guardrails. The agent supplies word
 ### TypeScript / Node.js
 
 - `strict: true` in tsconfig. No exceptions.
-- Always use `bun` over npm. Create `~/.bunfig.toml`:
-```toml
-  [install]
-  minimumReleaseAge = 604800
-```
+- Use `bun` over npm.
 - `unknown` over `any`. Narrow explicitly.
 - Async functions must handle rejection. Floating promises are bugs.
 - Use `zod` (or equivalent) to validate data at system boundaries (API input, env vars, config).
@@ -131,10 +125,7 @@ The server supplies facts, schemas, and hard guardrails. The agent supplies word
 
 ### Python
 
-- Use `uv` over poetry/pip. Create `~/.config/uv/uv.toml`:
-```toml
-  exclude-newer = "7 days"
-```
+- Use `uv` over poetry/pip.
 - Type hints on all function signatures. Use `mypy` or `pyright`.
 - `pathlib.Path` over `os.path`. Always.
 - Dataclasses or `pydantic` models over raw dicts for structured data.
@@ -181,7 +172,3 @@ The server supplies facts, schemas, and hard guardrails. The agent supplies word
 * Use colour, borders, depth, and decoration only when they communicate structure or meaning.
 * Let the product's purpose and content shape the visual language instead of applying a predefined "modern SaaS" aesthetic.
 * When introducing a distinctive visual element, make sure it feels native to this product rather than borrowed from common design trends.
-
-# graphify
-- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
