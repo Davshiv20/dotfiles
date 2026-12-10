@@ -55,7 +55,11 @@ sync_dir "${home_dir}/.pi/agent/themes" "${repo_dir}/pi/themes"
 
 copy_file "${home_dir}/.claude/CLAUDE.md" "${repo_dir}/CLAUDE.md"
 copy_file "${home_dir}/.claude/AGENTS.md" "${repo_dir}/AGENTS.md"
-copy_file "${home_dir}/.claude/settings.json" "${repo_dir}/claude/settings.json"
+# autoMode.environment describes whichever project it was generated in (repo
+# names, local paths), so it stays out of this public repo.
+if ! [ "${home_dir}/.claude/settings.json" -ef "${repo_dir}/claude/settings.json" ]; then
+  jq 'del(.autoMode)' "${home_dir}/.claude/settings.json" > "${repo_dir}/claude/settings.json"
+fi
 copy_file "${home_dir}/.pi/agent/settings.json" "${repo_dir}/pi/settings.json"
 copy_file "${home_dir}/.pi/agent/npm/package.json" "${repo_dir}/pi/npm/package.json"
 copy_file "${home_dir}/.pi/agent/npm/package-lock.json" "${repo_dir}/pi/npm/package-lock.json"
