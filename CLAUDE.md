@@ -1,4 +1,6 @@
-# CLAUDE.md
+# Agent Instructions
+
+Single source for every harness. `~/.codex/AGENTS.md` is a symlink to this file; edit here only.
 
 ## Core Philosophy
 
@@ -39,6 +41,19 @@ I own what ships. At any moment I should be able to explain how any customer-fac
 
 ---
 
+## Decision Log
+
+Decisions live in the repo, in git. Not only in chat, and not only in agent memory.
+
+- Record a decision when a later session could reasonably re-litigate it: architecture, data model, a scope cut, a rejected approach, a tradeoff I accepted.
+- Where: the repo's ADR directory if it has one (e.g. `docs/adr/`), in its existing numbering and format. Otherwise append to `DECISIONS.md` at the repo root: date, decision, why, alternative rejected.
+- Before proposing a design change, check the ADRs / `DECISIONS.md` for a prior decision on it. If one exists, cite it. To overturn it, add a new entry that supersedes it; never edit the old one.
+- Write the entry in the same change as the work and name it in the handoff. Committing follows the normal commit rules.
+- Agent memory holds preferences and pointers to these records, not the decision itself.
+- PoCs, demos, experiments: exempt.
+
+---
+
 ## Agent Execution
 
 - Use the smallest inexpensive model that can reliably complete routine, mechanical work.
@@ -54,31 +69,47 @@ I own what ships. At any moment I should be able to explain how any customer-fac
 
 ## Code Generation Rules
 
-### Always
+In an existing codebase, its conventions win: match the surrounding naming, structure, error handling, and comment density. The rules below apply where the codebase has not already decided.
 
-- Write code that compiles/runs correctly on the first try. If you are not confident, say so.
-- Use the language's idiomatic patterns. Don't write Java-style OOP in Go. Don't write Go-style imperative code in Haskell.
-- Include error handling. No bare `catch (e) {}`. No ignored `Result`/`Option`. No unchecked nulls on critical paths.
-- Name variables for what they *are*, not what they *do*. `userRecord` not `fetchedData`.
-- Functions do one thing. If a function needs a comment to explain what it does, its name is wrong or it needs to be split.
-- Keep functions short. If it doesn't fit in ~40 lines, there's probably a missing abstraction.
-- Prefer immutability. Mutation should be localized and obvious.
+### Rules earned from past bugs
 
-### Never
+- **One owner for each fact.** Read a value from the place that owns it; do not keep a second copy or a kept value beside it. Generate schemas, tool definitions, and types from the one model. When something can be one or many, store a list only, and wrap legacy shapes at read time. Second copies drift, and drift has been our most repeated bug.
+- **Shared identifiers are typed.** Event kinds, statuses, column names, JSON keys, and error codes are enums or named constants in one place, never repeated strings. Timeouts, caps, and intervals passed to a library get a name too. One-off labels and prose stay inline. No `any` in TypeScript without a comment giving the reason.
+- **Time is an input.** Pass "today" or "now" into logic instead of reading the clock inside it, and decide what happens when a date is already past. Date handling is our largest single bug class.
+- **A failure stops and says why.** An error names what was refused, where, and how to fix it; malformed input is a clear refusal, not a 500. When a dependency is down, the loop that needs it stops or backs off instead of running on. Polling is fine where the design calls for it, with a bound and a backoff.
+- **Outward actions happen once.** Sending, asking, notifying, and writing to another system are safe to repeat or are guarded against repeating. When the outcome of a send is unknown, do not retry automatically.
+- **Fix the cause.** If the fix is a guard, a regex, or a special case, first say what produced the bad state and fix that. Say so plainly when only a tactical patch is possible.
+- **A change reaches every reader.** A rename or contract change is done when every reader is updated: SQL, fixtures, the other language's side, deploy config. Search for them before calling it finished.
+- **Each feature has one seam.** It should be possible to switch a flow off at one place. Before adding a component, say why it must exist; prefer a query over new in-memory state.
+- **Names are product words.** Name a thing for what it is in the product, not for the mechanism behind it. The frontend renders what the server decided and carries no business logic or backend vocabulary.
+- **Comments: none by default.** One short line only where the reason would surprise a reader. Delete comments a later change made stale.
 
-- Never generate placeholder code with `TODO: implement this`. Either implement it or tell me what I need to fill in and why.
-- Never use `any` in TypeScript without a comment explaining why it's unavoidable.
-- Never suppress linter warnings without a comment.
-- Never use `sleep`/polling as a synchronization mechanism.
-- Never generate God objects or God functions.
-- Never use stringly-typed interfaces where enums or discriminated unions exist.
-- Never return bare booleans from functions that can fail — return a Result type or throw a typed error.
+### When building agent systems
+
+The server supplies facts, schemas, and hard guardrails. The agent supplies wording and judgment. Do not hardcode in the server what the agent should decide, and do not write strings for it to copy. We are building agents, not rule engines.
+
+### Tell me instead of hiding it
+
+- If you could not run or verify something, say which part and why.
+- Do not leave `TODO: implement this` placeholders. Implement it, or tell me what I must fill in and why.
+- Follow the repo's testing rule. Where there is none, verify once per finished chunk, not after every edit.
 
 ### Formatting
 
-- Follow the project's existing style. If no style exists, default to the language's standard formatter (`rustfmt`, `gofmt`, `black`, `prettier`).
-- No trailing whitespace. Consistent indentation.
-- Imports: stdlib → third-party → internal. Alphabetically within groups.
+- Use the project's formatter and style. With none, use the language's standard formatter (`rustfmt`, `gofmt`, `black`, `prettier`).
+- Imports: stdlib → third-party → internal, alphabetical within groups, where the formatter does not already decide.
+
+---
+
+## Working Agreement
+
+- **A plan is only a plan.** Start code when I say implement, fix, build, or apply. "Go ahead" on an open decision means finish the plan with that decision.
+- **Nothing outward unasked.** Do not open a PR or issue, or close one, unless I named that item. If "both" or "them" could mean PRs or issues, ask.
+- **Reviews of someone else's branch deliver findings only.** No commits there, even local ones. On our own branch, fix each finding as you find it.
+- **No AI signature** on commits, PR bodies, review replies, or issues.
+- **Say where the work is** before the first edit: worktree, branch, and how far behind the base it is.
+- **Reports are a few lines:** what changed, what is blocked, and at most one question. Take the safe default on small reversible choices.
+- **Hand off with how to try it:** the commands to run and what I should see.
 
 ---
 
