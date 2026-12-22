@@ -41,7 +41,8 @@ git clone https://github.com/Davshiv20/dotfiles.git ~/Desktop/dotfiles
 ```
 
 The script symlinks everything into place. Any existing file is first moved to
-`<file>.backup-YYYYMMDD-HHMMSS`. Then it runs `brew bundle install`. Put your secrets in `~/.zshrc.local` afterwards.
+`<file>.backup-YYYYMMDD-HHMMSS`. Then it runs `brew bundle install` and installs pi with
+its official installer if it is missing. Put your secrets in `~/.zshrc.local` afterwards.
 
 Paths in `.zshrc` and `claude/settings.json` assume the username `apple`.
 
