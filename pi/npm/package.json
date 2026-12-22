@@ -4,6 +4,7 @@
   "dependencies": {
     "@hypabolic/pi-hypa": "^1.2.0",
     "@mem0/pi-agent-plugin": "^0.3.2",
+    "pi-intercom": "^0.19.0",
     "pi-subagents": "^0.84.0"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.10.0",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.5",
   "defaultThinkingLevel": "medium",
@@ -53,12 +53,15 @@
     "npm:pi-subagents",
     "git:github.com/unravel-team/pi-adr",
     "npm:@hypabolic/pi-hypa",
-    "git:github.com/DietrichGebert/ponytail"
+    "git:github.com/DietrichGebert/ponytail",
+    "git:github.com/vedang/pi-exa",
+    "npm:pi-intercom@0.19.0"
   ],
   "defaultTools": [
     "+codemode"
   ],
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.84.0"
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.84.0",
+    "{\"source\":\"git:github.com/vedang/pi-exa\",\"scope\":\"user\"}": "0.2.0"
   }
 }

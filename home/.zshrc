@@ -17,3 +17,6 @@ alias claudex="/Users/apple/.claudex/bin/claudex"
 
 # Machine-local secrets (untracked)
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# bun completions
+[ -s "/Users/apple/.bun/_bun" ] && source "/Users/apple/.bun/_bun"

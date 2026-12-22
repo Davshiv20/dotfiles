@@ -31,8 +31,8 @@ sync_dir() {
     mkdir -p "${target_path}"
     # --copy-unsafe-links: skill symlinks point at ~/.agents via relative paths
     # that don't exist inside the repo, so store their contents instead.
-    # synced/ is Claude Code's account-synced skill cache, not user config.
-    rsync -a --delete --copy-unsafe-links --exclude='.DS_Store' --exclude='synced/' \
+    # synced/ and .trash/ are Claude Code's own skill caches, not user config.
+    rsync -a --delete --copy-unsafe-links --exclude='.DS_Store' --exclude='synced/' --exclude='.trash/' \
       "${source_path}/" "${target_path}/"
   fi
 }
