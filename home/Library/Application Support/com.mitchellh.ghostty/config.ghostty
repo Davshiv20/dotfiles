@@ -1,0 +1,15 @@
+# fonts
+font-family = JetBrainsMono Nerd Font
+font-size = 14
+
+theme = Catppuccin Mocha
+background-opacity = 0.85
+background-blur = 20
+
+# Alt keybinds in nvim/shell
+macos-option-as-alt = true
+
+# select = copied
+copy-on-select = clipboard
+
+window-padding-x = 8

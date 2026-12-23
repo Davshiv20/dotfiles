@@ -6,16 +6,22 @@ home_dir="${HOME}"
 
 # Home-relative files mirrored under home/ (installed back via symlink).
 home_files=(
+  .zprofile
   .zshrc
   .tmux.conf
   .gitconfig
   .bunfig.toml
+  .codex/hooks.json
   .config/git/ignore
+  .config/ponytail/config.json
+  .config/rex/init.lua
   .config/uv/uv.toml
   .config/zed/settings.json
   .config/zed/keymap.json
   .ai-usage/claude-statusline.sh
   .claude/statusline.sh
+  "Library/Application Support/Code/User/settings.json"
+  "Library/Application Support/com.mitchellh.ghostty/config.ghostty"
 )
 
 # Known token shapes plus generic KEY=longvalue assignments. Secrets belong in
@@ -48,10 +54,45 @@ copy_file() {
 }
 
 sync_dir "${home_dir}/.agents/skills" "${repo_dir}/agents/skills"
-sync_dir "${home_dir}/.claude/skills" "${repo_dir}/claude/skills"
+# Shared skills live once, in agents/skills; claude/skills links to them.
+claude_skills="${home_dir}/.claude/skills"
+if [ -d "${claude_skills}" ] && ! [ "${claude_skills}" -ef "${repo_dir}/claude/skills" ]; then
+  for skill in "${claude_skills}"/*; do
+    name="$(basename "${skill}")"
+    if ! [ -L "${skill}" ] && [ -d "${repo_dir}/agents/skills/${name}" ]; then
+      echo "Refusing: ${skill} is a second copy of ~/.agents/skills/${name}." >&2
+      echo "Merge any changes into ~/.agents/skills/${name}, then replace the copy with a link to it." >&2
+      exit 1
+    fi
+  done
+  find "${repo_dir}/claude/skills" -mindepth 1 -maxdepth 1 -exec rm -r {} +
+  for skill in "${claude_skills}"/*; do
+    name="$(basename "${skill}")"
+    if [ -d "${repo_dir}/agents/skills/${name}" ]; then
+      ln -s "../../agents/skills/${name}" "${repo_dir}/claude/skills/${name}"
+    elif [ -d "${skill}" ] && [ "${name}" != synced ]; then
+      sync_dir "${skill}" "${repo_dir}/claude/skills/${name}"
+    else
+      copy_file "${skill}" "${repo_dir}/claude/skills/${name}"
+    fi
+  done
+fi
 sync_dir "${home_dir}/.claude/output-styles" "${repo_dir}/claude/output-styles"
 sync_dir "${home_dir}/.pi/agent/extensions" "${repo_dir}/pi/extensions"
 sync_dir "${home_dir}/.pi/agent/themes" "${repo_dir}/pi/themes"
+sync_dir "${home_dir}/.pi/agent/prompts" "${repo_dir}/pi/prompts"
+# pi reads ~/.agents/skills itself, so skip links to it. hallmark is a repo
+# symlink to claude/skills/hallmark.
+pi_skills="${home_dir}/.pi/agent/skills"
+if [ -d "${pi_skills}" ] && ! [ "${pi_skills}" -ef "${repo_dir}/pi/skills" ]; then
+  find "${repo_dir}/pi/skills" -mindepth 1 -maxdepth 1 -type d -exec rm -r {} +
+  for skill in "${pi_skills}"/*; do
+    name="$(basename "${skill}")"
+    if ! [ -L "${skill}" ] && [ "${name}" != hallmark ]; then
+      sync_dir "${skill}" "${repo_dir}/pi/skills/${name}"
+    fi
+  done
+fi
 
 copy_file "${home_dir}/.claude/CLAUDE.md" "${repo_dir}/CLAUDE.md"
 copy_file "${home_dir}/.claude/AGENTS.md" "${repo_dir}/AGENTS.md"
@@ -59,6 +100,17 @@ copy_file "${home_dir}/.claude/AGENTS.md" "${repo_dir}/AGENTS.md"
 # names, local paths), so it stays out of this public repo.
 if ! [ "${home_dir}/.claude/settings.json" -ef "${repo_dir}/claude/settings.json" ]; then
   jq 'del(.autoMode)' "${home_dir}/.claude/settings.json" > "${repo_dir}/claude/settings.json"
+fi
+copy_file "${home_dir}/.pi/agent/APPEND_SYSTEM.md" "${repo_dir}/pi/APPEND_SYSTEM.md"
+# Codex's config.toml also holds project paths and machine state: keep only
+# the model choice and status line.
+if [ -f "${home_dir}/.codex/config.toml" ]; then
+  mkdir -p "${repo_dir}/codex"
+  awk '
+    /^\[/ { section = $0; if (section == "[tui]") print "\n[tui]"; next }
+    section == "" && /^(model|model_reasoning_effort) = / { print }
+    section == "[tui]" && /^status_line(_use_colors)? = / { print }
+  ' "${home_dir}/.codex/config.toml" > "${repo_dir}/codex/config.toml"
 fi
 copy_file "${home_dir}/.pi/agent/settings.json" "${repo_dir}/pi/settings.json"
 copy_file "${home_dir}/.pi/agent/npm/package.json" "${repo_dir}/pi/npm/package.json"
